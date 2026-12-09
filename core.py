@@ -14,7 +14,7 @@ from mutagen.mp3 import MP3
 from edition import FEATURES, APP_NAME, VERSION
 from i18n import T
 
-UA = {"User-Agent": f"MP3Alati/{VERSION} ( music tagging tool; python-requests )"}
+UA = {"User-Agent": f"MP3Tools/{VERSION} ( music tagging tool; python-requests )"}
 BROWSER = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
                          "(KHTML, like Gecko) Chrome/130.0 Safari/537.36"}
 COVER_PX = 500

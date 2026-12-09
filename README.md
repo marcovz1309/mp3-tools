@@ -1,10 +1,10 @@
-# MP3 Alati
+# MP3 Tools
 
 **Made by Marko Horvat** · free software, GPL-3.0
 
 A small Windows tool for MP3 collections that are meant to be played **in the car** (USB stick).
 Car head units are picky: they want ID3v2.3, one small baseline JPEG cover, clean tags and
-sensible file names. MP3 Alati fixes that for a whole folder, and asks you only when it isn't sure.
+sensible file names. MP3 Tools fixes that for a whole folder, and asks you only when it isn't sure.
 
 *[Hrvatski niže / Croatian below](#hrvatski)*
 
@@ -29,7 +29,7 @@ sensible file names. MP3 Alati fixes that for a whole folder, and asks you only 
 
 ## Install
 
-**Option A, ready program:** download the release zip, unzip, run `MP3 Alati.exe`.
+**Option A, ready program:** download the release zip, unzip, run `MP3 Tools.exe`.
 The exe is not code-signed, so Windows SmartScreen may say "Windows protected your PC" →
 *More info* → *Run anyway*.
 
@@ -73,7 +73,7 @@ GPL-3.0, see [LICENSE](LICENSE). Third-party libraries: [THIRD_PARTY_NOTICES.md]
 **Napravio Marko Horvat** · slobodan softver, GPL-3.0
 
 Mali Windows program za MP3 kolekcije koje se slušaju **u autu** (USB stick). Auto radio traži
-ID3v2.3, jedan mali JPEG omot, čiste tagove i normalna imena datoteka. MP3 Alati to sredi za cijelu
+ID3v2.3, jedan mali JPEG omot, čiste tagove i normalna imena datoteka. MP3 Tools to sredi za cijelu
 mapu, a pita te samo kad nije siguran.
 
 **Što radi:** omoti i tagovi (Deezer, iTunes, MusicBrainz, Wikipedia) s automatskim spremanjem sigurnih
@@ -81,7 +81,7 @@ pogodaka i ekranom za odabir slike · prepoznavanje cijelih albuma po trajanju p
 ujednačena glasnoća bez gubitka kvalitete · kopiranje na stick s playlistama · duplikati · prijedlozi novih
 pjesama (Last.fm) · vraćanje originala.
 
-**Pokretanje:** `MP3 Alati.exe` iz zipa (SmartScreen: *Više informacija* → *Ipak pokreni*) ili
+**Pokretanje:** `MP3 Tools.exe` iz zipa (SmartScreen: *Više informacija* → *Ipak pokreni*) ili
 `start.bat` ako imaš Python.
 
 **Ključevi:** u programu nema nikakvih ključeva. Za prijedloge pjesama upiši svoj besplatni Last.fm

@@ -7,7 +7,7 @@ FEATURES = {
     "web_search": not PUBLIC,   # unofficial DuckDuckGo image search
 }
 
-APP_NAME = "MP3 Alati"
+APP_NAME = "MP3 Tools"
 VERSION = "2.0"
 AUTHOR = "Marko Horvat"
 HOMEPAGE = "https://github.com/marcovz1309/mp3-tools"

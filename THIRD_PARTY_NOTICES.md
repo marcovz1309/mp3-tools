@@ -1,6 +1,6 @@
 # Third-party notices
 
-MP3 Alati is licensed under GPL-3.0. It uses the following libraries; the exe build bundles them.
+MP3 Tools is licensed under GPL-3.0. It uses the following libraries; the exe build bundles them.
 
 | Library | License | Source |
 |---|---|---|

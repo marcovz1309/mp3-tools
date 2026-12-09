@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""MP3 Alati - desktop app (CustomTkinter)."""
+"""MP3 Tools - desktop app (CustomTkinter)."""
 import os, io, sys, json, time, queue, bisect, threading, webbrowser, urllib.parse
 import tkinter as tk
 from tkinter import filedialog, messagebox
