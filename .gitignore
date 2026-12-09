@@ -1,0 +1,14 @@
+# personal data - never commit
+*_key.txt
+*_kljuc.txt
+settings.json
+cache.json
+errors.log
+backup/
+mp3alati_ratings*.json
+# build output
+build/
+dist/
+*.spec
+*.ico
+__pycache__/
