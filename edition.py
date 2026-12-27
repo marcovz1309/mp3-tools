@@ -20,3 +20,4 @@ HISTORY = [
 ]
 AUTHOR = "Marko Horvat"
 HOMEPAGE = "https://github.com/marcovz1309/mp3-tools"
+

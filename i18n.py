@@ -27,3 +27,4 @@ def T(s, **kw):
     from translations import TR
     t = TR.get(LANG, {}).get(s, s)
     return t.format(**kw) if kw else t
+

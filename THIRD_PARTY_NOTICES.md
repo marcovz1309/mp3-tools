@@ -22,3 +22,4 @@ The full license texts are included with each package (in the exe build: inside 
 Cover pictures and metadata are looked up from Deezer, Apple iTunes Search API, MusicBrainz,
 Cover Art Archive, Wikipedia / Wikimedia and Last.fm. This project is not affiliated with or
 endorsed by any of them. Pictures remain the property of their respective owners.
+
