@@ -614,6 +614,7 @@ class CoversPage(ctk.CTkFrame):
         self.auto_on, self.auto_running, self.web_seq = True, False, 0
         self.flt = "review"
         self.load_msg = ""
+        self.loading_dir = False
         threading.Thread(target=self.worker, daemon=True).start()
         threading.Thread(target=self.auto_worker, daemon=True).start()
 
@@ -729,6 +730,26 @@ class CoversPage(ctk.CTkFrame):
 
     def active(self):
         return self.app.current == "covers"
+
+    def take_over(self, old):
+        """Language change: keep the loaded folder and songs of the old screen."""
+        old.auto_on = False
+        if not old.songs:
+            return
+        self.folder = old.folder
+        self.folder_lbl.configure(text=self.folder)
+        self.only_missing.set(old.only_missing.get())
+        self.check_years.set(old.check_years.get())
+        self.flt, self.load_msg = old.flt, old.load_msg
+        self.fbtn.set(self.filter_names()[self.FILTERS.index(self.flt)])
+        for s in old.songs:
+            s.loading = False
+            s.web_token = 0
+        self.songs, idx = old.songs, old.idx
+        self.rebuild_list()
+        if 0 <= idx < len(self.songs):
+            self.go(idx)
+        self.auto_q.put(self.songs)
 
     # ------------------------------------------------------------ labels / colours
     def filter_names(self):
@@ -852,7 +873,7 @@ class CoversPage(ctk.CTkFrame):
                 if songs is not self.songs:
                     break
                 cur = self.songs[self.idx] if 0 <= self.idx < len(self.songs) else None
-                if s.status or s is cur:
+                if s.status or s.busy or s is cur:
                     continue
                 if s.has_cover:
                     self.fill_info(s, cur)
@@ -971,6 +992,7 @@ class CoversPage(ctk.CTkFrame):
                 if kind == "msg":
                     self.status.configure(text=data)
                 elif kind == "loaded":
+                    self.loading_dir = False
                     self.songs, self.idx = data, -1
                     self.rebuild_list()
                     n_alb = sum(1 for x in self.songs if x.status == ST_AUTO)
@@ -1030,6 +1052,7 @@ class CoversPage(ctk.CTkFrame):
             self.folder = os.path.normpath(d)
             self.folder_lbl.configure(text=self.folder)
             self.status.configure(text=T("Reading songs…"))
+            self.loading_dir = True
             self.jobs.put(("load", self.folder))
 
     # ------------------------------------------------------------ list
@@ -1619,17 +1642,19 @@ class App(ctk.CTk):
     def change_lang(self, code):
         if code == i18n.LANG:
             return
-        busy = any(getattr(p, "running", False) for p in self.pages.values())
         cov = self.pages.get("covers")
-        if busy or (cov and cov.songs):
-            if not messagebox.askyesno(APP_NAME, T("Change the language now? Open screens will be reset "
-                                                   "(the loaded folder has to be chosen again).")):
-                return
-        if cov:
-            cov.auto_on = False
+        busy = any(getattr(p, "running", False) for p in self.pages.values()) or (cov and cov.loading_dir)
+        if busy and not messagebox.askyesno(APP_NAME, T("A job is still running and will stop if you change the "
+                                                        "language now. Change it anyway?")):
+            return
+        page = self.current
         self.set("lang", code)
         i18n.set_lang(code)
         self.build()
+        if cov:
+            self.show("covers")
+            self.pages["covers"].take_over(cov)
+            self.show(page)
 
     def close(self):
         self.set("geometry", self.geometry())
