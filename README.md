@@ -6,6 +6,8 @@ A small Windows tool for MP3 collections that are meant to be played **in the ca
 Car head units are picky: they want ID3v2.3, one small baseline JPEG cover, clean tags and
 sensible file names. MP3 Tools fixes that for a whole folder, and asks you only when it isn't sure.
 
+![MP3 Tools: picking a cover](docs/screenshot.png)
+
 *[Hrvatski niže / Croatian below](#hrvatski)*
 
 ## Features
