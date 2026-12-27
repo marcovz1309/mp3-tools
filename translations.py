@@ -261,8 +261,18 @@ _ROWS = [
     ("{n} titles filled from file names", "{n} naslova popunjeno iz imena datoteka", "{n} Titel aus Dateinamen ergänzt"),
     ("… and {n} more (run again after moving these)", "… i još {n} (pokreni ponovno nakon premještanja)", "… und {n} weitere (nach dem Verschieben erneut starten)"),
     ("↩ Restored to original (tags, picture, file name)", "↩ Vraćeno na original (tagovi, slika, ime datoteke)", "↩ Auf Original zurückgesetzt (Tags, Bild, Dateiname)"),
-    ("↩ Restored: {name}", "↩ Vraćeno: {name}", "↩ Wiederhergestellt: {name}"),
+    ("Restored: {name}", "Vraćeno: {name}", "Wiederhergestellt: {name}"),
     ("⚠ Not enough space on the stick. Nothing was copied.", "⚠ Na sticku nema dovoljno mjesta. Ništa nije kopirano.", "⚠ Nicht genug Platz auf dem Stick. Nichts wurde kopiert."),
+    ("No song selected", "Pjesma nije odabrana", "Kein Lied gewählt"),
+    ("Version history", "Povijest verzija", "Versionsverlauf"),
+    ("New version {v} - download", "Nova verzija {v} - preuzmi", "Neue Version {v} - herunterladen"),
+    ("Something went wrong: {err}\nDetails are in errors.log next to the program.", "Nešto je pošlo krivo: {err}\nDetalji su u errors.log pokraj programa.", "Etwas ist schiefgelaufen: {err}\nDetails stehen in errors.log neben dem Programm."),
+    ("Cleaner screens (no cut-off text, no tiny icons), errors are written to errors.log, update check, faster song list, version history",
+     "Uredniji ekrani (bez odrezanog teksta i sitnih ikonica), greške se zapisuju u errors.log, provjera nove verzije, brža lista pjesama, povijest verzija",
+     "Aufgeräumtere Ansichten (kein abgeschnittener Text, keine winzigen Symbole), Fehler werden in errors.log geschrieben, Update-Prüfung, schnellere Liederliste, Versionsverlauf"),
+    ("New look, languages (HR / EN / DE), USB stick, duplicates, suggestions, restore original",
+     "Novi izgled, jezici (HR / EN / DE), stick, duplikati, prijedlozi, vraćanje originala",
+     "Neues Aussehen, Sprachen (HR / EN / DE), USB-Stick, Duplikate, Vorschläge, Original wiederherstellen"),
 ]
 
 TR = {"hr": {e: h for e, h, d in _ROWS}, "de": {e: d for e, h, d in _ROWS}}

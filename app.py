@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """MP3 Tools - desktop app (CustomTkinter)."""
-import os, io, sys, json, time, queue, bisect, threading, webbrowser, urllib.parse
+import os, io, sys, json, time, queue, bisect, threading, traceback, webbrowser, urllib.parse
 import tkinter as tk
 from tkinter import filedialog, messagebox
 
@@ -15,7 +15,7 @@ import suggest
 import tools
 import i18n
 from i18n import T
-from edition import PUBLIC, FEATURES, APP_NAME, VERSION, AUTHOR, HOMEPAGE
+from edition import PUBLIC, FEATURES, APP_NAME, VERSION, AUTHOR, HOMEPAGE, HISTORY
 
 ACCENT = ("#3b8ed0", "#1f6aa5")
 GREEN, GREEN_HOVER = "#2fa572", "#278a5f"
@@ -149,14 +149,14 @@ class TaskPage(ctk.CTkFrame):
         self.opts.pack(fill="x", padx=24)
         bar = ctk.CTkFrame(self, fg_color="transparent")
         bar.pack(fill="x", padx=24, pady=10)
-        self.btn = ctk.CTkButton(bar, text="▶  " + T("Start"), width=150, command=self.toggle)
+        self.btn = ctk.CTkButton(bar, text=T("Start"), width=150, command=self.toggle)
         self.btn.pack(side="left")
         self.pb = ctk.CTkProgressBar(bar)
         self.pb.set(0)
         self.pb.pack(side="left", fill="x", expand=True, padx=14)
         self.plbl = muted(bar, "", width=260)
         self.plbl.pack(side="left")
-        self.extra = ctk.CTkFrame(self, fg_color="transparent")
+        self.extra = ctk.CTkFrame(self, fg_color="transparent", height=1)
         self.extra.pack(fill="x", padx=24)
         self.logw = ctk.CTkTextbox(self, font=ctk.CTkFont(family="Consolas", size=12), wrap="none")
         self.logw.pack(fill="both", expand=True, padx=24, pady=(6, 20))
@@ -173,7 +173,7 @@ class TaskPage(ctk.CTkFrame):
             d = filedialog.askdirectory(title=label, initialdir=v.get() or None)
             if d:
                 v.set(os.path.normpath(d))
-        ctk.CTkButton(row, text="📁", width=40, command=choose).pack(side="left")
+        ctk.CTkButton(row, text="…", width=40, command=choose).pack(side="left")
         if file_ok:
             def choose_file():
                 d = filedialog.askopenfilename(title=label, filetypes=[("Playlist", "*.m3u *.m3u8")])
@@ -207,7 +207,7 @@ class TaskPage(ctk.CTkFrame):
         if args is None:
             return
         self.running, self._stop = True, False
-        self.btn.configure(text="■  " + T("Stop"), fg_color=RED, hover_color=RED)
+        self.btn.configure(text=T("Stop"), fg_color=RED, hover_color=RED)
         self.logw.delete("1.0", "end")
 
         def go():
@@ -233,7 +233,7 @@ class TaskPage(ctk.CTkFrame):
                     self.plbl.configure(text=f"{i}/{n}  {str(t)[:30]}")
                 elif k == "done":
                     self.running = False
-                    self.btn.configure(text="▶  " + T("Start"), fg_color=ACCENT, hover_color=("#36719f", "#144870"))
+                    self.btn.configure(text=T("Start"), fg_color=ACCENT, hover_color=("#36719f", "#144870"))
                     self.finished()
         except queue.Empty:
             pass
@@ -259,7 +259,7 @@ class TaskPage(ctk.CTkFrame):
 
 class BatchPage(TaskPage):
     def __init__(self, app, master):
-        self.title = "⚡ " + T("Automatic, no questions")
+        self.title = T("Automatic, no questions")
         self.desc = T("Fixes a whole folder on its own: recognises albums, fills in tags, adds covers it is sure "
                       "about and renames 'Track 03' files. Anything it isn't sure about is left for the review "
                       "screen. Log: {log}", log=core.LOG_NAME)
@@ -280,7 +280,7 @@ class BatchPage(TaskPage):
 
 class LoudnessPage(TaskPage):
     def __init__(self, app, master):
-        self.title = "🔊 " + T("Even loudness")
+        self.title = T("Even loudness")
         self.desc = T("So you don't have to keep turning the volume in the car. Only the gain inside the MP3 frames "
                       "is changed (like MP3Gain): no re-encoding, no quality loss, and it can be undone exactly. "
                       "Loud songs get quieter, quiet ones louder as far as they can without distortion. "
@@ -327,7 +327,7 @@ class LoudnessPage(TaskPage):
 
 class StickPage(TaskPage):
     def __init__(self, app, master):
-        self.title = "💾 " + T("Copy to USB stick")
+        self.title = T("Copy to USB stick")
         self.desc = T("Copies only new and changed songs (skips the rest), in folder and name order so the car "
                       "plays them nicely sorted. Names are adjusted for the stick (FAT32).")
         super().__init__(app, master)
@@ -357,7 +357,7 @@ class StickPage(TaskPage):
 
 class DuplicatesPage(TaskPage):
     def __init__(self, app, master):
-        self.title = "👯 " + T("Duplicates")
+        self.title = T("Duplicates")
         self.desc = T("Finds the same song more than once (same artist, title and length; remix and live versions "
                       "count as different). The best copy is kept, the ticked ones are moved to the {folder} "
                       "folder - nothing is deleted.", folder=T("_duplicates"))
@@ -413,7 +413,7 @@ class DuplicatesPage(TaskPage):
 
 class SuggestPage(TaskPage):
     def __init__(self, app, master):
-        self.title = "🎵 " + T("New song suggestions")
+        self.title = T("New song suggestions")
         self.desc = T("Takes random songs from your collection and finds similar ones (Last.fm: what the same "
                       "people listen to). Songs you already have are skipped. The page has 30 s previews, 👍/👎 and "
                       "'Save ratings' - next time the program learns from your ratings.")
@@ -464,7 +464,7 @@ class SuggestPage(TaskPage):
 
 class RestorePage(TaskPage):
     def __init__(self, app, master):
-        self.title = "↩ " + T("Restore original")
+        self.title = T("Restore original")
         self.desc = T("Before the FIRST change of a song the program keeps its original (in the 'backup' folder "
                       "next to the program). Here you restore a whole folder: tags, pictures, loudness and file "
                       "names - exactly as they were. A single song can be restored on the review screen.")
@@ -501,7 +501,7 @@ class SettingsPage(ctk.CTkScrollableFrame):
     def __init__(self, app, master):
         super().__init__(master, fg_color="transparent")
         self.app = app
-        h1(self, "⚙ " + T("Settings")).pack(fill="x", padx=24, pady=(20, 12))
+        h1(self, T("Settings")).pack(fill="x", padx=24, pady=(20, 12))
 
         box = self.section(T("Appearance"))
         row = ctk.CTkFrame(box, fg_color="transparent")
@@ -529,7 +529,7 @@ class SettingsPage(ctk.CTkScrollableFrame):
                 ctk.CTkEntry(r, textvariable=v, width=380, show=show).pack(side="left")
             r = ctk.CTkFrame(box, fg_color="transparent")
             r.pack(fill="x", pady=6)
-            grey_button(r, "🌐 developer.spotify.com",
+            grey_button(r, "developer.spotify.com",
                         lambda: webbrowser.open("https://developer.spotify.com/dashboard")).pack(side="left")
             ctk.CTkButton(r, text=T("Save and check"), command=self.save_spotify).pack(side="left", padx=8)
             self.sp_res = muted(r, "")
@@ -544,7 +544,7 @@ class SettingsPage(ctk.CTkScrollableFrame):
         self.lf = tk.StringVar(value=suggest.read_lastfm_key())
         ctk.CTkEntry(r, textvariable=self.lf, width=380, show="•").pack(side="left")
         ctk.CTkButton(r, text=T("Save"), width=90, command=self.save_lastfm).pack(side="left", padx=8)
-        grey_button(r, "🌐 " + T("Get a key"),
+        grey_button(r, T("Get a key"),
                     lambda: webbrowser.open("https://www.last.fm/api/account/create")).pack(side="left")
 
         box = self.section(T("Data"))
@@ -564,8 +564,11 @@ class SettingsPage(ctk.CTkScrollableFrame):
             about += "\n" + T("Free software, GPL-3.0 licence. Data: Deezer, iTunes, MusicBrainz / Cover Art "
                               "Archive, Wikipedia, Last.fm.")
         muted(box, about, wraplength=760).pack(fill="x")
+        ctk.CTkLabel(box, text=T("Version history"), font=ctk.CTkFont(weight="bold"), anchor="w").pack(fill="x", pady=(10, 2))
+        for v, txt in HISTORY:
+            muted(box, f"{v}   {T(txt)}", wraplength=760).pack(fill="x")
         if HOMEPAGE:
-            grey_button(box, "🌐 " + HOMEPAGE, lambda: webbrowser.open(HOMEPAGE)).pack(anchor="w", pady=6)
+            grey_button(box, HOMEPAGE, lambda: webbrowser.open(HOMEPAGE)).pack(anchor="w", pady=6)
 
     def section(self, title):
         f = ctk.CTkFrame(self, fg_color=PANEL, corner_radius=10)
@@ -617,7 +620,7 @@ class CoversPage(ctk.CTkFrame):
         # top bar
         top = ctk.CTkFrame(self, fg_color="transparent")
         top.pack(fill="x", padx=16, pady=(14, 8))
-        ctk.CTkButton(top, text="📁  " + T("Choose folder"), command=self.choose_folder).pack(side="left")
+        ctk.CTkButton(top, text=T("Choose folder"), command=self.choose_folder).pack(side="left")
         self.folder_lbl = ctk.CTkLabel(top, text=T("No folder chosen"), anchor="w", text_color=MUTED)
         self.folder_lbl.pack(side="left", padx=12, fill="x", expand=True)
         self.only_missing = tk.BooleanVar(value=True)
@@ -627,7 +630,7 @@ class CoversPage(ctk.CTkFrame):
         ctk.CTkSwitch(top, text=T("Check years"), variable=self.check_years,
                       command=lambda: self.songs and self.check_years.get() and self.auto_q.put(self.songs)
                       ).pack(side="left", padx=6)
-        self.auto_btn = grey_button(top, "⏸  " + T("Pause"), self.toggle_auto, width=100)
+        self.auto_btn = grey_button(top, T("Pause"), self.toggle_auto, width=100)
         self.auto_btn.pack(side="left", padx=(6, 0))
 
         body = ctk.CTkFrame(self, fg_color="transparent")
@@ -639,7 +642,7 @@ class CoversPage(ctk.CTkFrame):
         left = ctk.CTkFrame(body, width=340, fg_color=PANEL, corner_radius=10)
         left.grid(row=0, column=0, sticky="ns", padx=(0, 12))
         left.pack_propagate(False)
-        self.find = ctk.CTkEntry(left, placeholder_text="🔍  " + T("Search song…"))
+        self.find = ctk.CTkEntry(left, placeholder_text=T("Search song…"))
         self.find.pack(fill="x", padx=10, pady=(10, 6))
         self.find.bind("<KeyRelease>", lambda e: self.rebuild_list())
         self.fbtn = ctk.CTkSegmentedButton(left, values=self.filter_names(), command=self.set_filter)
@@ -660,8 +663,11 @@ class CoversPage(ctk.CTkFrame):
         right.grid(row=0, column=1, sticky="nsew")
         head = ctk.CTkFrame(right, fg_color="transparent")
         head.pack(fill="x", padx=16, pady=(14, 8))
-        self.name_lbl = ctk.CTkLabel(head, text="", font=ctk.CTkFont(size=16, weight="bold"), anchor="w")
+        self.name_lbl = ctk.CTkLabel(head, text=T("No song selected"), text_color=MUTED,
+                                     font=ctk.CTkFont(size=16, weight="bold"), anchor="w")
         self.name_lbl.pack(side="left")
+        self.same_album = tk.BooleanVar(value=True)
+        ctk.CTkCheckBox(head, text=T("Same cover for this album"), variable=self.same_album).pack(side="right")
         self.badge = ctk.CTkLabel(head, text="", corner_radius=10, fg_color=("#f5e6c8", "#4a3a14"),
                                   text_color=YELLOW, font=ctk.CTkFont(size=11))
         form = ctk.CTkFrame(right, fg_color="transparent")
@@ -675,7 +681,7 @@ class CoversPage(ctk.CTkFrame):
             v = tk.StringVar()
             ctk.CTkEntry(form, textvariable=v).grid(row=i // 2, column=(i % 2) * 2 + 1, sticky="we", padx=(0, 14), pady=3)
             self.vars[k] = v
-        grey_button(form, "🔍  " + T("Search again"), self.research).grid(row=2, column=3, sticky="we", padx=(0, 14))
+        grey_button(form, T("Search again"), self.research).grid(row=2, column=3, sticky="we", padx=(0, 14))
         self.hint_btn = ctk.CTkButton(form, text="", command=self.take_hint, anchor="w",
                                       fg_color=("#e3eef8", "#26323f"), hover_color=("#d2e3f3", "#2c3a4a"),
                                       text_color=("#1f6aa5", "#9cc7f0"), border_width=1, border_color=ACCENT)
@@ -685,15 +691,13 @@ class CoversPage(ctk.CTkFrame):
         bar = ctk.CTkFrame(right, fg_color="transparent")
         bar.pack(fill="x", padx=16, pady=10)
         if FEATURES["web_search"]:
-            self.web_btn = ctk.CTkButton(bar, text="🔎  " + T("Search the web"), command=self.web_search)
+            self.web_btn = ctk.CTkButton(bar, text=T("Search the web"), command=self.web_search)
         else:
-            self.web_btn = ctk.CTkButton(bar, text="📖  Wikipedia", command=self.web_search)
+            self.web_btn = ctk.CTkButton(bar, text="Wikipedia", command=self.web_search)
         self.web_btn.pack(side="left")
-        grey_button(bar, "🌐  " + T("Google images"), self.google).pack(side="left", padx=6)
-        grey_button(bar, "📋  " + T("Paste (Ctrl+V)"), self.paste).pack(side="left")
-        grey_button(bar, "🖼  " + T("Load picture…"), self.load_file).pack(side="left", padx=6)
-        self.same_album = tk.BooleanVar(value=True)
-        ctk.CTkCheckBox(bar, text=T("Same cover for this album"), variable=self.same_album).pack(side="left", padx=6)
+        grey_button(bar, T("Google images"), self.google).pack(side="left", padx=6)
+        grey_button(bar, T("Paste (Ctrl+V)"), self.paste).pack(side="left")
+        grey_button(bar, T("Load picture…"), self.load_file).pack(side="left", padx=6)
 
         self.grid_f = ctk.CTkScrollableFrame(right, fg_color="transparent")
         self.grid_f.pack(fill="both", expand=True, padx=10)
@@ -702,10 +706,10 @@ class CoversPage(ctk.CTkFrame):
 
         foot = ctk.CTkFrame(right, fg_color="transparent")
         foot.pack(fill="x", padx=16, pady=(8, 4))
-        grey_button(foot, "◀  " + T("Previous"), lambda: self.go(self.idx - 1), width=110).pack(side="left")
-        grey_button(foot, T("Skip") + "  ▶", self.skip, width=100).pack(side="left", padx=6)
-        grey_button(foot, "↩  " + T("Restore original"), self.restore_song).pack(side="left")
-        ctk.CTkButton(foot, text="💾  " + T("Save and next (Enter)"), command=self.save_next,
+        grey_button(foot, T("Previous"), lambda: self.go(self.idx - 1), width=110).pack(side="left")
+        grey_button(foot, T("Skip"), self.skip, width=100).pack(side="left", padx=6)
+        grey_button(foot, T("Restore original"), self.restore_song).pack(side="left")
+        ctk.CTkButton(foot, text=T("Save and next (Enter)"), command=self.save_next,
                       fg_color=GREEN, hover_color=GREEN_HOVER).pack(side="right")
         self.pb = ctk.CTkProgressBar(foot)
         self.pb.set(0)
@@ -739,8 +743,8 @@ class CoversPage(ctk.CTkFrame):
             self.lst.configure(bg="#2b2b2b", fg="#dce4ee", selectbackground="#1f6aa5", selectforeground="white")
         else:
             self.lst.configure(bg="#ebebeb", fg="#1a1a1a", selectbackground="#3b8ed0", selectforeground="white")
-        for i in self.view:
-            self.paint_row(i)
+        for pos, i in enumerate(self.view):
+            self.lst.itemconfig(pos, fg=self.row_color(self.songs[i].status))
 
     def label(self, st):
         return {ST_AUTO: T("saved automatically"), ST_MANUAL: T("saved by you"), ST_REVIEW: T("not sure, check"),
@@ -1046,9 +1050,11 @@ class CoversPage(ctk.CTkFrame):
     def rebuild_list(self):
         self.view = [i for i, s in enumerate(self.songs) if self.visible(s)]
         self.lst.delete(0, "end")
-        for i in self.view:
-            self.lst.insert("end", "")
-            self.paint_row(i)
+        self.lst.insert("end", *[self.MARK.get(self.songs[i].status, "   ") + self.songs[i].name for i in self.view])
+        for pos, i in enumerate(self.view):
+            st = self.songs[i].status
+            if st:
+                self.lst.itemconfig(pos, fg=self.row_color(st))
         if self.idx in self.view:
             self.select_row(self.idx)
         elif self.view and (self.idx < 0 or self.flt != "all"):
@@ -1076,7 +1082,7 @@ class CoversPage(ctk.CTkFrame):
 
     def paint_row(self, i):
         s = self.songs[i]
-        pos = self.view.index(i)
+        pos = bisect.bisect_left(self.view, i)
         self.lst.delete(pos)
         self.lst.insert(pos, self.MARK.get(s.status, "   ") + s.name)
         self.lst.itemconfig(pos, fg=self.row_color(s.status))
@@ -1116,7 +1122,7 @@ class CoversPage(ctk.CTkFrame):
 
     def toggle_auto(self):
         self.auto_on = not self.auto_on
-        self.auto_btn.configure(text=("⏸  " + T("Pause")) if self.auto_on else ("▶  " + T("Continue")))
+        self.auto_btn.configure(text=(T("Pause")) if self.auto_on else (T("Continue")))
 
     def go(self, i):
         if not self.songs or not 0 <= i < len(self.songs):
@@ -1125,7 +1131,7 @@ class CoversPage(ctk.CTkFrame):
         s = self.songs[i]
         if i in self.view:
             self.select_row(i)
-        self.name_lbl.configure(text=s.name if len(s.name) < 70 else s.name[:67] + "…")
+        self.name_lbl.configure(text=s.name if len(s.name) < 60 else s.name[:57] + "…", text_color=("gray10", "gray90"))
         if s.status:
             col = GREEN if s.status in (ST_AUTO, ST_MANUAL) else (RED if s.status in (ST_NOTFOUND, ST_ERROR) else YELLOW)
             self.badge.configure(text=f"  {self.label(s.status)}  ", text_color=col)
@@ -1140,7 +1146,7 @@ class CoversPage(ctk.CTkFrame):
         self.sel = None
         self.request(s)
         if s.web_token:
-            self.web_btn.configure(text="✕  " + T("Stop search"), command=self.web_cancel)
+            self.web_btn.configure(text=T("Stop search"), command=self.web_cancel)
         else:
             self.web_btn_reset()
         if s.cands is not None and not s.web_done and not s.busy and s.cands is not None and \
@@ -1191,7 +1197,7 @@ class CoversPage(ctk.CTkFrame):
         self.songs[self.idx] = ns
         self.row_changed(ns)
         self.go(self.idx)
-        self.status.configure(text=T("↩ Restored: {name}", name=ns.name))
+        self.status.configure(text=T("Restored: {name}", name=ns.name))
 
     # ------------------------------------------------------------ picture grid
     def show_cands(self):
@@ -1260,13 +1266,13 @@ class CoversPage(ctk.CTkFrame):
 
     def update_hint(self, s):
         if s.year_fix and self.vars["year"].get().strip()[:4] != s.year_fix:
-            self.hint_btn.configure(text="💡 " + T("The tag says {tag}, the original came out in {year} – click to "
+            self.hint_btn.configure(text=T("The tag says {tag}, the original came out in {year} – click to "
                                                    "fix, then Enter", tag=self.vars["year"].get().strip(), year=s.year_fix))
             self.hint_btn.grid()
             return
         y, src = s.year_hint or ("", "")
         if y and not self.vars["year"].get().strip():
-            self.hint_btn.configure(text="💡 " + T("Suggested year: {year} ({src}) – click to use", year=y, src=src[:40]))
+            self.hint_btn.configure(text=T("Suggested year: {year} ({src}) – click to use", year=y, src=src[:40]))
             self.hint_btn.grid()
         else:
             self.hint_btn.grid_remove()
@@ -1312,7 +1318,7 @@ class CoversPage(ctk.CTkFrame):
 
     # ------------------------------------------------------------ web / paste
     def web_btn_reset(self):
-        self.web_btn.configure(text=("🔎  " + T("Search the web")) if FEATURES["web_search"] else "📖  Wikipedia",
+        self.web_btn.configure(text=(T("Search the web")) if FEATURES["web_search"] else "Wikipedia",
                                command=self.web_search)
 
     def web_search(self):
@@ -1324,7 +1330,7 @@ class CoversPage(ctk.CTkFrame):
         q = " ".join(x for x in (art, alb if alb and not tit else tit) if x) + " album cover"
         self.web_seq += 1
         token = s.web_token = self.web_seq
-        self.web_btn.configure(text="✕  " + T("Stop search"), command=self.web_cancel)
+        self.web_btn.configure(text=T("Stop search"), command=self.web_cancel)
         self.status.configure(text=T("Searching: {q}…  (you can still paste or pick a picture)", q=q))
 
         def run():
@@ -1511,7 +1517,34 @@ class App(ctk.CTk):
         except Exception:
             pass
         self.protocol("WM_DELETE_WINDOW", self.close)
+        threading.excepthook = lambda a: core.note_error("thread", "".join(
+            traceback.format_exception(a.exc_type, a.exc_value, a.exc_traceback))[-1500:])
+        self.newer = ""
         self.build()
+        if HOMEPAGE.startswith("https://github.com/"):
+            threading.Thread(target=self.check_update, daemon=True).start()
+
+    def report_callback_exception(self, exc, val, tb):
+        core.note_error("ui", "".join(traceback.format_exception(exc, val, tb))[-1500:])
+        messagebox.showerror(APP_NAME, T("Something went wrong: {err}\nDetails are in errors.log next to the program.",
+                                         err=f"{exc.__name__}: {val}"))
+
+    def check_update(self):
+        try:
+            repo = HOMEPAGE.rstrip("/").split("github.com/")[1]
+            tag = requests.get(f"https://api.github.com/repos/{repo}/releases/latest", headers=core.UA,
+                               timeout=10).json().get("tag_name", "")
+            num = lambda v: tuple(int(x) for x in v.lstrip("vV").split(".") if x.isdigit())
+            if tag and num(tag) > num(VERSION):
+                self.newer = tag.lstrip("vV")
+                self.after(0, self.show_update)
+        except Exception:
+            pass
+
+    def show_update(self):
+        if self.newer and getattr(self, "upd_btn", None) is not None and self.upd_btn.winfo_exists():
+            self.upd_btn.configure(text=T("New version {v} - download", v=self.newer))
+            self.upd_btn.pack(fill="x", padx=12, pady=(0, 6), before=self.ver_lbl)
 
     def build(self):
         for w in self.winfo_children():
@@ -1528,7 +1561,7 @@ class App(ctk.CTk):
         ctk.CTkLabel(logo, text=APP_NAME, font=ctk.CTkFont(size=19, weight="bold")).pack(side="left", padx=10)
         self.nav = {}
         for key, icon, name, cls in self.PAGES:
-            b = ctk.CTkButton(side, text=f"{icon}   {T(name)}", anchor="w", height=38, corner_radius=8,
+            b = ctk.CTkButton(side, text=T(name), anchor="w", height=38, corner_radius=8,
                               fg_color="transparent", text_color=("gray10", "gray90"),
                               hover_color=("gray75", "gray30"), command=lambda k=key: self.show(k))
             b.pack(fill="x", padx=10, pady=2)
@@ -1543,7 +1576,11 @@ class App(ctk.CTk):
         lang = ctk.CTkOptionMenu(side, values=names, command=lambda n: self.change_lang(i18n.LANGS[names.index(n)][0]))
         lang.set(dict(i18n.LANGS)[i18n.LANG])
         lang.pack(fill="x", padx=12, pady=(0, 6))
-        muted(side, f"  v{VERSION}" + (f" · {AUTHOR}" if AUTHOR else ""), font=ctk.CTkFont(size=11)).pack(fill="x", padx=10, pady=(0, 12))
+        self.upd_btn = ctk.CTkButton(side, text="", fg_color=GREEN, hover_color=GREEN_HOVER, height=30,
+                                     command=lambda: webbrowser.open(HOMEPAGE.rstrip("/") + "/releases/latest"))
+        self.ver_lbl = muted(side, f"  v{VERSION}" + (f" · {AUTHOR}" if AUTHOR else ""), font=ctk.CTkFont(size=11))
+        self.ver_lbl.pack(fill="x", padx=10, pady=(0, 12))
+        self.show_update()
 
         self.host = ctk.CTkFrame(self, fg_color="transparent", corner_radius=0)
         self.host.grid(row=0, column=1, sticky="nsew")
