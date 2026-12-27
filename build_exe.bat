@@ -28,4 +28,3 @@ echo.
 echo Done: dist\MP3 Tools\MP3 Tools.exe  (copy the whole folder)
 echo Zip for GitHub: %ZIP%
 pause
-

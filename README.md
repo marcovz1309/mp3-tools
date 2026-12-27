@@ -88,4 +88,3 @@ pjesama (Last.fm) · vraćanje originala.
 
 **Ključevi:** u programu nema nikakvih ključeva. Za prijedloge pjesama upiši svoj besplatni Last.fm
 ključ u **Postavkama**. Omoti i tagovi rade bez ključa. Sve (ključevi, postavke, backup) ostaje na tvom računalu.
-

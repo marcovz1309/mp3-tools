@@ -268,4 +268,3 @@ def load_thumbs(cands):
         with ThreadPoolExecutor(8) as ex:
             for c, im in zip(todo, ex.map(lambda c: fetch_thumb(c["thumb"]), todo)):
                 c["thumb_img"] = im
-

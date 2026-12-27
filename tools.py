@@ -186,4 +186,3 @@ def move_to_duplicates(folder, paths, log):
         except Exception as e:
             log(f"  ! {os.path.basename(p)}: {e}")
     return n
-
