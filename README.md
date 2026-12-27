@@ -8,6 +8,12 @@ sensible file names. MP3 Tools fixes that for a whole folder, and asks you only 
 
 ![MP3 Tools: picking a cover](docs/screenshot.png)
 
+**Languages:** English · Hrvatski · Deutsch
+
+| Hrvatski | Deutsch |
+|---|---|
+| ![Hrvatski](docs/screenshot-hr.png) | ![Deutsch](docs/screenshot-de.png) |
+
 *[Hrvatski niže / Croatian below](#hrvatski)*
 
 ## Features
