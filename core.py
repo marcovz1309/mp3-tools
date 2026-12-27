@@ -258,6 +258,20 @@ def _ckey(url, params):
     return url + "?" + json.dumps(params or {}, sort_keys=True, ensure_ascii=False)
 
 
+# Deezer names genres in the language of the country you connect from; tags are always English
+DZ_GENRES = {132: "Pop", 116: "Hip Hop", 152: "Rock", 113: "Dance", 165: "R&B", 85: "Alternative",
+             106: "Electronic", 466: "Folk", 144: "Reggae", 129: "Jazz", 98: "Classical", 173: "Soundtrack",
+             464: "Metal", 169: "Soul", 2: "African", 12: "Arabic", 16: "Asian", 153: "Blues", 75: "Brazilian",
+             81: "Indian", 95: "Children's Music", 197: "Latin", 84: "Country"}
+
+
+def dz_genre(js):
+    g = (js.get("genres") or {}).get("data") or []
+    if not g:
+        return ""
+    return DZ_GENRES.get(g[0].get("id"), "") or (g[0].get("name") or "")
+
+
 def get_json(src, url, params, gap):
     key = _ckey(url, params)
     hit = cache_get(key)
@@ -268,7 +282,8 @@ def get_json(src, url, params, gap):
     for attempt in range(3 if src != "mb" else 1):
         wait(src, gap)
         try:
-            r = requests.get(url, params=params, headers=UA, timeout=15)
+            r = requests.get(url, params=params, timeout=15,
+                             headers=dict(UA, **{"Accept-Language": "en"}) if src == "deezer" else UA)
         except Exception as e:
             note_error(src, f"{type(e).__name__}: {e}")
             raise
@@ -366,8 +381,7 @@ def deezer_album(alb, artist=""):
     try:
         js = get_json("deezer", f"https://api.deezer.com/album/{alb['id']}", {}, 0.3)
         info["year"] = (js.get("release_date") or "")[:4]
-        g = (js.get("genres") or {}).get("data") or []
-        info["genre"] = g[0]["name"] if g else ""
+        info["genre"] = dz_genre(js)
     except Exception:
         pass
     return info
@@ -772,9 +786,8 @@ def dz_album_tracks(alb_id):
     tr = (js.get("tracks") or {}).get("data") or []
     if not tr:
         return None
-    g = (js.get("genres") or {}).get("data") or []
     return {"src": "Deezer", "album": js.get("title", ""), "artist": (js.get("artist") or {}).get("name", ""),
-            "year": (js.get("release_date") or "")[:4], "genre": g[0]["name"] if g else "",
+            "year": (js.get("release_date") or "")[:4], "genre": dz_genre(js),
             "cover": js.get("cover_xl") or js.get("cover_big"),
             "tracks": [{"title": t.get("title", ""), "dur": t.get("duration", 0),
                         "artist": (t.get("artist") or {}).get("name", "")} for t in tr]}

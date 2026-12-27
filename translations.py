@@ -263,6 +263,7 @@ _ROWS = [
     ("↩ Restored to original (tags, picture, file name)", "↩ Vraćeno na original (tagovi, slika, ime datoteke)", "↩ Auf Original zurückgesetzt (Tags, Bild, Dateiname)"),
     ("Restored: {name}", "Vraćeno: {name}", "Wiederhergestellt: {name}"),
     ("⚠ Not enough space on the stick. Nothing was copied.", "⚠ Na sticku nema dovoljno mjesta. Ništa nije kopirano.", "⚠ Nicht genug Platz auf dem Stick. Nichts wurde kopiert."),
+    ("Genres are always saved in English, status label colours", "Žanrovi se uvijek spremaju na engleskom, boje oznake statusa", "Genres werden immer auf Englisch gespeichert, Farben der Statusanzeige"),
     ("No song selected", "Pjesma nije odabrana", "Kein Lied gewählt"),
     ("Version history", "Povijest verzija", "Versionsverlauf"),
     ("New version {v} - download", "Nova verzija {v} - preuzmi", "Neue Version {v} - herunterladen"),

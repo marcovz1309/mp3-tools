@@ -8,10 +8,11 @@ FEATURES = {
 }
 
 APP_NAME = "MP3 Tools"
-VERSION = "2.1"
+VERSION = "2.11"
 
 # version history, newest first
 HISTORY = [
+    ("2.11", "Genres are always saved in English, status label colours"),
     ("2.1", "Cleaner screens (no cut-off text, no tiny icons), errors are written to errors.log, "
             "update check, faster song list, version history"),
     ("2.0", "New look, languages (HR / EN / DE), USB stick, duplicates, suggestions, restore original"),

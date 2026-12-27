@@ -1134,7 +1134,8 @@ class CoversPage(ctk.CTkFrame):
         self.name_lbl.configure(text=s.name if len(s.name) < 60 else s.name[:57] + "…", text_color=("gray10", "gray90"))
         if s.status:
             col = GREEN if s.status in (ST_AUTO, ST_MANUAL) else (RED if s.status in (ST_NOTFOUND, ST_ERROR) else YELLOW)
-            self.badge.configure(text=f"  {self.label(s.status)}  ", text_color=col)
+            bg = {GREEN: ("#d7f0e3", "#1f3b2d"), RED: ("#f6dada", "#4a2020")}.get(col, ("#f5e6c8", "#4a3a14"))
+            self.badge.configure(text=f"  {self.label(s.status)}  ", text_color=col, fg_color=bg)
             self.badge.pack(side="left", padx=10)
         else:
             self.badge.pack_forget()
@@ -1534,7 +1535,7 @@ class App(ctk.CTk):
             repo = HOMEPAGE.rstrip("/").split("github.com/")[1]
             tag = requests.get(f"https://api.github.com/repos/{repo}/releases/latest", headers=core.UA,
                                timeout=10).json().get("tag_name", "")
-            num = lambda v: tuple(int(x) for x in v.lstrip("vV").split(".") if x.isdigit())
+            num = lambda v: float(v.lstrip("vV"))     # versions are decimal: 2.1 < 2.11 < 2.2
             if tag and num(tag) > num(VERSION):
                 self.newer = tag.lstrip("vV")
                 self.after(0, self.show_update)
