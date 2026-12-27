@@ -51,6 +51,19 @@ python app.py
 or just double-click `start.bat` (it installs what's missing the first time).
 `numpy` and `soundfile` are only needed for the Loudness page.
 
+**Option C, Mac** (from source, not tested much yet):
+
+1. Install Python 3.12 from <https://www.python.org/downloads/macos/>. It includes Tk, which the window needs.
+   With Homebrew Python, also run `brew install python-tk@3.12`.
+2. Download this code (**Code** → **Download ZIP**) and unzip it.
+3. In Terminal, in that folder:
+   ```
+   python3 -m pip install -r requirements.txt
+   python3 app.py
+   ```
+
+On a Mac, paste a picture with the **Paste** button (Ctrl+V works, Cmd+V not yet).
+
 Build your own exe: `build_exe.bat` (or `build_exe.bat lite` without the Loudness page).
 
 Command line (no window): `python core.py "D:\Music" [--dry] [--no-rename] [--loudness] [--restore]`
