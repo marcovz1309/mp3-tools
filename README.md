@@ -72,7 +72,7 @@ Keys, settings, cache and backups are stored only on your computer, next to the 
 
 ## License
 
-GPL-3.0, see [LICENSE](LICENSE). Third-party libraries: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+GPL-3.0, see [LICENSE](LICENSE). Want to add something? Start with [AGENTS.md](AGENTS.md). Third-party libraries: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ---
 
